@@ -111,6 +111,35 @@ def addon_xml_body(addon):
     return re.sub(r"^<\?xml[^>]*\?>\s*", "", xml).rstrip()
 
 
+def link_list(folder):
+    """All files and sub folders of a docs folder as HTML links (index.html itself excluded)."""
+    links = []
+    for name in sorted(os.listdir(folder)):
+        if name in ("index.html", ".nojekyll"):
+            continue
+        links.append(name + "/" if os.path.isdir(os.path.join(folder, name)) else name)
+    return "\n".join('<li><a href="%s">%s</a></li>' % (n, n) for n in links)
+
+
+def write_indexes(cfg, repo_zip):
+    """Kodi reads index.html as a directory listing and caches it. Files missing from that listing
+    (e.g. addons.xml.md5) are then treated as non-existent until Kodi restarts. So every folder in
+    docs/ gets an index.html that lists ALL of its files and sub folders."""
+    for folder, dirs, files in os.walk(DOCS):
+        rel = os.path.relpath(folder, DOCS)
+        if rel == ".":
+            intro = ('<h1>Filename Search (Dateisuche) for Kodi</h1>\n'
+                     '<p>Install this repository in Kodi: <a href="%s">%s</a><br>\n'
+                     'Source code and instructions: <a href="%s">%s</a></p>\n' % (repo_zip, repo_zip, cfg["site"], cfg["site"]))
+            title = "Filename Search for Kodi"
+        else:
+            intro = '<h1>%s</h1>\n<p><a href="../">../</a></p>\n' % rel
+            title = rel
+        with open(os.path.join(folder, "index.html"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write('<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>%s</title></head>\n<body>\n%s'
+                     '<ul>\n%s\n</ul>\n</body></html>\n' % (title, intro, link_list(folder)))
+
+
 def main():
     cfg = config()
     if "YOUR-" in cfg["provider"] + cfg["github_user"]:
@@ -143,12 +172,7 @@ def main():
     with open(os.path.join(DOCS, "addons.xml.md5"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(hashlib.md5(addons_xml.encode("utf-8")).hexdigest())
 
-    with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write('<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>Filename Search for Kodi</title></head>\n'
-                 '<body>\n<h1>Filename Search (Dateisuche) for Kodi</h1>\n'
-                 '<p>Install this repository in Kodi: <a href="%s">%s</a></p>\n'
-                 '<p>Source code and instructions: <a href="%s">%s</a></p>\n</body></html>\n'
-                 % (repo_zip, repo_zip, cfg["site"], cfg["site"]))
+    write_indexes(cfg, repo_zip)
     # GitHub Pages must not run Jekyll (it would hide some files)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     print("docs/ ready: %s" % cfg["base_url"])
