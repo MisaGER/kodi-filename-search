@@ -1,0 +1,127 @@
+# Kodi Media Center language file
+# Addon id: plugin.video.dateisuche
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.dateisuche\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Search …"
+msgstr ""
+
+msgctxt "#30001"
+msgid "Enter one or more keywords. All of them must appear in the file name or in the name of the folder containing the file (folders with numbers, short or generic names are ignored)."
+msgstr ""
+
+msgctxt "#30002"
+msgid "Search: %s"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Remove from list"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Index: %d videos from %d source(s), as of %s"
+msgstr ""
+
+msgctxt "#30005"
+msgid "No index yet – please run \"Update index\" first"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Update index …"
+msgstr ""
+
+msgctxt "#30007"
+msgid "Re-read the selected sources. Depending on their size this takes a few minutes."
+msgstr ""
+
+msgctxt "#30008"
+msgid "There is no index yet.[CR]Please choose \"Update index\" first."
+msgstr ""
+
+msgctxt "#30009"
+msgid "Filename search – keywords"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Search in which sources?"
+msgstr ""
+
+msgctxt "#30011"
+msgid "%d videos"
+msgstr ""
+
+msgctxt "#30012"
+msgid "No source selected"
+msgstr ""
+
+msgctxt "#30013"
+msgid "%d results – only the first %d are shown"
+msgstr ""
+
+msgctxt "#30014"
+msgid "No results for \"%s\""
+msgstr ""
+
+msgctxt "#30015"
+msgid "Open folder"
+msgstr ""
+
+msgctxt "#30016"
+msgid "%s: %d videos (as of %s)"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Delete index of this source"
+msgstr ""
+
+msgctxt "#30018"
+msgid "No index available"
+msgstr ""
+
+msgctxt "#30019"
+msgid "No video sources are set up in Kodi."
+msgstr ""
+
+msgctxt "#30020"
+msgid "Which sources should be indexed?"
+msgstr ""
+
+msgctxt "#30021"
+msgid "Reading sources …"
+msgstr ""
+
+msgctxt "#30022"
+msgid "Source %d of %d: %s"
+msgstr ""
+
+msgctxt "#30023"
+msgid "%d folders, %d videos"
+msgstr ""
+
+msgctxt "#30024"
+msgid "%d videos indexed in %d:%02d min."
+msgstr ""
+
+msgctxt "#30025"
+msgid "%d folders could not be read."
+msgstr ""
+
+msgctxt "#30026"
+msgid "Cancelled. Sources already finished have been saved."
+msgstr ""
+
+msgctxt "#30027"
+msgid "Delete the index of this source?"
+msgstr ""
+
+msgctxt "#30028"
+msgid "in %s"
+msgstr ""
+
