@@ -399,6 +399,8 @@ def action_index():
     if not sources:
         xbmcgui.Dialog().ok(TITLE, L(30019))
         return
+    # Same order as the source selection when searching: by name, ignoring case
+    sources.sort(key=lambda src: (src[0].casefold(), src[1]))
     metas = index_metas()
     existing = {m["pfad"] for m in metas}
     fresh = {p for _, p in new_sources(sources, metas)}
