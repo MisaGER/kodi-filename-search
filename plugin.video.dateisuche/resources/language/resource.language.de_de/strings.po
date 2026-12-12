@@ -125,3 +125,19 @@ msgctxt "#30028"
 msgid "in %s"
 msgstr "in %s"
 
+msgctxt "#30029"
+msgid "%d new source(s) not indexed yet – update index …"
+msgstr "%d neue Freigabe(n) noch nicht im Index – Index aktualisieren …"
+
+msgctxt "#30030"
+msgid "Added in Kodi since the last index update: %s"
+msgstr "Seit dem letzten Einlesen in Kodi hinzugekommen: %s"
+
+msgctxt "#30031"
+msgid "no longer in Kodi"
+msgstr "nicht mehr in Kodi"
+
+msgctxt "#30032"
+msgid "new"
+msgstr "neu"
+

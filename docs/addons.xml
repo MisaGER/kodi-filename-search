@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.dateisuche" name="Filename Search" version="1.3.0" provider-name="MisaGER">
+<addon id="plugin.video.dateisuche" name="Filename Search" version="1.3.1" provider-name="MisaGER">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -10,8 +10,8 @@
     <extension point="xbmc.addon.metadata">
         <summary lang="en_GB">Find videos by keywords in their file or folder name</summary>
         <summary lang="de_DE">Dateisuche: Videos nach Stichwörtern im Datei- oder Ordnernamen finden</summary>
-        <description lang="en_GB">Builds an index of the video sources you choose (on demand only, never automatically) and searches the file names for one or more keywords. The name of the folder containing a file is searched too, unless it is only a number, too short or generic (e.g. "Season 1", "CD2", "Extras"). No scraper, no library, works with any source Kodi can browse (SMB, NFS, local, ...). You can select which sources to search for every new search.</description>
-        <description lang="de_DE">Liest auf Wunsch die gewählten Video-Quellen ein (nur manuell, nie automatisch) und durchsucht die Dateinamen nach einem oder mehreren Stichwörtern. Der Name des Ordners, in dem eine Datei liegt, wird mitdurchsucht, außer er besteht nur aus Zahlen, ist zu kurz oder allgemein (z. B. „Staffel 1“, „CD2“, „Extras“). Kein Scraper, keine Bibliothek, funktioniert mit allen Quellen, die Kodi lesen kann (SMB, NFS, lokal, ...). Bei jeder Suche lassen sich die Quellen an- und abwählen.</description>
+        <description lang="en_GB">Builds an index of the video sources you choose (on demand only, never automatically) and searches the file names for one or more keywords. The name of the folder containing a file is searched too, unless it is only a number, too short or generic (e.g. "Season 1", "CD2", "Extras"). No scraper, no library, works with any source Kodi can browse (SMB, NFS, local, ...). You can select which sources to search; the last choice is remembered.</description>
+        <description lang="de_DE">Liest auf Wunsch die gewählten Video-Quellen ein (nur manuell, nie automatisch) und durchsucht die Dateinamen nach einem oder mehreren Stichwörtern. Der Name des Ordners, in dem eine Datei liegt, wird mitdurchsucht, außer er besteht nur aus Zahlen, ist zu kurz oder allgemein (z. B. „Staffel 1“, „CD2“, „Extras“). Kein Scraper, keine Bibliothek, funktioniert mit allen Quellen, die Kodi lesen kann (SMB, NFS, lokal, ...). Bei jeder Suche lassen sich die Quellen an- und abwählen, die letzte Auswahl wird gemerkt.</description>
         <disclaimer lang="en_GB">The index is stored locally on the device. Nothing is sent anywhere.</disclaimer>
         <disclaimer lang="de_DE">Der Index wird nur lokal auf dem Gerät gespeichert. Es werden keine Daten übertragen.</disclaimer>
         <platform>all</platform>
@@ -19,7 +19,8 @@
         <license>MIT</license>
         <website>https://github.com/MisaGER/kodi-filename-search</website>
         <source>https://github.com/MisaGER/kodi-filename-search</source>
-        <news>v1.3.0: English and German translation, icon
+        <news>v1.3.1: remembers the sources chosen for the last search, points out new sources not indexed yet and marks sources removed from Kodi
+v1.3.0: English and German translation, icon
 v1.2.0: also search the name of the folder containing the file
 v1.1.0: choose the sources for every search
 v1.0.0: first version</news>

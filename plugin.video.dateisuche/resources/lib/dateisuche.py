@@ -30,6 +30,8 @@ ARGS = dict(parse_qsl(sys.argv[2][1:])) if len(sys.argv) > 2 else {}
 DATA = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
 INDEX_DIR = os.path.join(DATA, "index")
 RECENT_FILE = os.path.join(DATA, "letzte_suchen.json")   # file name kept for existing installations
+SELECTION_FILE = os.path.join(DATA, "auswahl.json")      # sources deselected in the last search
+KNOWN_FILE = os.path.join(DATA, "bekannte_quellen.json")  # sources offered in the last index dialog
 
 MAX_RESULTS = 3000
 MAX_RECENT = 15
@@ -76,11 +78,11 @@ def time_text(ts):
 # ---------------------------------------------------------------- sources and index
 
 def video_sources():
-    """Video sources from sources.xml: list of (name, path)."""
+    """Video sources from sources.xml: list of (name, path); None if sources.xml cannot be read."""
     try:
         root = ET.parse(xbmcvfs.translatePath("special://profile/sources.xml")).getroot()
     except Exception:
-        return []
+        return None
     video = root.find("video")
     result = []
     if video is None:
@@ -96,6 +98,32 @@ def video_sources():
 
 def key(path):
     return hashlib.md5(path.encode("utf-8")).hexdigest()
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return default
+
+
+def save_json(path, data):
+    os.makedirs(DATA, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False)
+
+
+def new_sources(sources, metas):
+    """Video sources that are not indexed and were not yet offered in the index dialog."""
+    indexed = {m["pfad"] for m in metas}
+    known = set(load_json(KNOWN_FILE, []))
+    return [(n, p) for n, p in sources or [] if p not in indexed and p not in known]
+
+
+def is_orphan(meta, sources):
+    """Indexed source that no longer exists in Kodi (only if sources.xml could be read)."""
+    return sources is not None and meta["pfad"] not in {p for _, p in sources}
 
 
 def index_metas():
@@ -264,7 +292,11 @@ def entry(label, target, plot="", context=None, action=False):
 
 def main_menu():
     metas = index_metas()
+    fresh = new_sources(video_sources(), metas)
     entry("[B]%s[/B]" % L(30000), url(aktion="suche"), L(30001), action=True)
+    if fresh:
+        entry("[COLOR yellow]%s[/COLOR]" % (L(30029) % len(fresh)), url(aktion="index"),
+              L(30030) % ", ".join(n for n, _ in fresh), action=True)
     for e in recent_load():
         entry((L(30002) % e["q"]) + selection_text(e["f"]), url(aktion="treffer", q=e["q"], f=e["f"]),
               context=[(L(30003), "RunPlugin(%s)" % url(aktion="vergessen", q=e["q"], f=e["f"]))])
@@ -298,13 +330,20 @@ def action_search():
     q = " ".join(kb.getText().split())
     f = ""
     if len(metas) > 1:
-        options = ["%s  [COLOR grey](%s)[/COLOR]" % (m["name"], L(30011) % m.get("anzahl", 0)) for m in metas]
-        chosen = xbmcgui.Dialog().multiselect(L(30010), options, preselect=list(range(len(metas))))
+        sources = video_sources()
+        options = ["%s  [COLOR grey](%s%s)[/COLOR]" % (
+            m["name"], L(30011) % m.get("anzahl", 0), (", " + L(30031)) if is_orphan(m, sources) else "")
+            for m in metas]
+        # The last choice is stored as the deselected sources, so newly indexed sources start selected
+        excluded = set(load_json(SELECTION_FILE, []))
+        preselect = [i for i, m in enumerate(metas) if key(m["pfad"]) not in excluded]
+        chosen = xbmcgui.Dialog().multiselect(L(30010), options, preselect=preselect)
         if chosen is None:            # cancelled
             return
         if not chosen:
             xbmcgui.Dialog().notification(TITLE, L(30012), xbmcgui.NOTIFICATION_INFO, 3000)
             return
+        save_json(SELECTION_FILE, sorted(key(m["pfad"]) for i, m in enumerate(metas) if i not in chosen))
         if len(chosen) < len(metas):
             f = ",".join(key(metas[i]["pfad"]) for i in chosen)
     remember(q, f)
@@ -337,8 +376,12 @@ def action_results(q, f=""):
 
 def action_status():
     metas = index_metas()
+    sources = video_sources()
     for m in metas:
-        entry(L(30016) % (m["name"], m.get("anzahl", 0), time_text(m.get("zeit", 0))),
+        label = L(30016) % (m["name"], m.get("anzahl", 0), time_text(m.get("zeit", 0)))
+        if is_orphan(m, sources):
+            label += " [COLOR grey](%s)[/COLOR]" % L(30031)
+        entry(label,
               url(aktion="status"), masked(m["pfad"]),
               context=[(L(30017), "RunPlugin(%s)" % url(aktion="loeschen", pfad=m["pfad"]))])
     if not metas:
@@ -352,10 +395,17 @@ def action_index():
     if not sources:
         xbmcgui.Dialog().ok(TITLE, L(30019))
         return
-    existing = {m["pfad"] for m in index_metas()}
-    options = ["%s  [COLOR grey](%s)[/COLOR]" % (n, masked(p)) for n, p in sources]
-    preselect = [i for i, (_, p) in enumerate(sources) if p in existing]
+    metas = index_metas()
+    existing = {m["pfad"] for m in metas}
+    fresh = {p for _, p in new_sources(sources, metas)}
+    options = ["%s  [COLOR grey](%s)[/COLOR]%s" % (n, masked(p), ("  [COLOR yellow]%s[/COLOR]" % L(30032)) if p in fresh else "")
+               for n, p in sources]
+    # Indexed sources and sources added in Kodi since the last time are preselected
+    preselect = [i for i, (_, p) in enumerate(sources) if p in existing or p in fresh]
     chosen = xbmcgui.Dialog().multiselect(L(30020), options, preselect=preselect)
+    if chosen is not None:
+        # Remember what was offered: a new source deselected here is not offered as "new" again
+        save_json(KNOWN_FILE, sorted({p for _, p in sources} | set(load_json(KNOWN_FILE, []))))
     if not chosen:
         return
     dialog = xbmcgui.DialogProgress()

@@ -44,6 +44,11 @@ STRINGS = {
             "Abgebrochen. Bereits fertige Freigaben wurden gespeichert."),
     30027: ("Delete the index of this source?", "Index dieser Freigabe löschen?"),
     30028: ("in %s", "in %s"),
+    30029: ("%d new source(s) not indexed yet – update index …",
+            "%d neue Freigabe(n) noch nicht im Index – Index aktualisieren …"),
+    30030: ("Added in Kodi since the last index update: %s", "Seit dem letzten Einlesen in Kodi hinzugekommen: %s"),
+    30031: ("no longer in Kodi", "nicht mehr in Kodi"),
+    30032: ("new", "neu"),
 }
 
 HEADER = '''# Kodi Media Center language file
