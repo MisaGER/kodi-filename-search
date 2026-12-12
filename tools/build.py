@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the Kodi repository into docs/ (published via GitHub Pages).
+"""Builds the Kodi repository into docs/.
 
-    python3 tools/build.py            # apply config.json, regenerate strings, zip, write addons.xml(.md5)
+    python3 tools/build.py            # stable channel (branch main, published via GitHub Pages)
+    python3 tools/build.py --beta     # beta channel (branch "beta", read by Kodi via raw.githubusercontent.com)
+
+Both: apply config.json, regenerate strings, zip, write addons.xml(.md5).
+Stable docs/ contains the add-on, the stable repository and the (optional) beta repository.
+Beta docs/ contains the add-on and the beta repository only.
+Kodi takes updates of an add-on only from the repository it was installed from ("origin"), so
+installing the beta repository changes nothing until the user picks the beta under "Versions".
 
 Layout of docs/:
     index.html                                     links for Kodi's file manager / browser
@@ -22,7 +29,11 @@ import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
-ADDONS = ["plugin.video.dateisuche", "repository.filenamesearch"]
+PLUGIN = "plugin.video.dateisuche"
+REPO = "repository.filenamesearch"
+BETA_REPO = "repository.filenamesearch.beta"
+ADDONS = [PLUGIN, REPO, BETA_REPO]
+BETA = "--beta" in sys.argv[1:]
 SKIP = {".git", "__pycache__", ".DS_Store"}
 
 
@@ -31,21 +42,24 @@ def config():
         cfg = json.load(fh)
     cfg["base_url"] = "https://%s.github.io/%s/" % (cfg["github_user"], cfg["repo_name"])
     cfg["site"] = "https://github.com/%s/%s" % (cfg["github_user"], cfg["repo_name"])
+    cfg["beta_url"] = "https://raw.githubusercontent.com/%s/%s/%s/docs/" % (
+        cfg["github_user"], cfg["repo_name"], cfg["beta_branch"])
     return cfg
 
 
 def apply_config(cfg):
-    """Writes provider, website and repository URLs from config.json into both addon.xml files."""
+    """Writes provider, website and repository URLs from config.json into all addon.xml files."""
     for addon in ADDONS:
+        base = cfg["beta_url"] if addon == BETA_REPO else cfg["base_url"]
         path = os.path.join(ROOT, addon, "addon.xml")
         with open(path, encoding="utf-8") as fh:
             xml = fh.read()
         xml = re.sub(r'provider-name="[^"]*"', 'provider-name="%s"' % cfg["provider"], xml, count=1)
         xml = re.sub(r"<website>[^<]*</website>", "<website>%s</website>" % cfg["site"], xml)
         xml = re.sub(r"<source>[^<]*</source>", "<source>%s</source>" % cfg["site"], xml)
-        xml = re.sub(r"(<info[^>]*>)[^<]*(</info>)", r"\g<1>%saddons.xml\2" % cfg["base_url"], xml)
-        xml = re.sub(r"(<checksum>)[^<]*(</checksum>)", r"\g<1>%saddons.xml.md5\2" % cfg["base_url"], xml)
-        xml = re.sub(r"(<datadir[^>]*>)[^<]*(</datadir>)", r"\g<1>%s\2" % cfg["base_url"], xml)
+        xml = re.sub(r"(<info[^>]*>)[^<]*(</info>)", r"\g<1>%saddons.xml\2" % base, xml)
+        xml = re.sub(r"(<checksum>)[^<]*(</checksum>)", r"\g<1>%saddons.xml.md5\2" % base, xml)
+        xml = re.sub(r"(<datadir[^>]*>)[^<]*(</datadir>)", r"\g<1>%s\2" % base, xml)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(xml)
 
@@ -121,16 +135,23 @@ def link_list(folder):
     return "\n".join('<li><a href="%s">%s</a></li>' % (n, n) for n in links)
 
 
-def write_indexes(cfg, repo_zip):
+def write_indexes(cfg, repo_zip, beta_zip):
     """Kodi reads index.html as a directory listing and caches it. Files missing from that listing
     (e.g. addons.xml.md5) are then treated as non-existent until Kodi restarts. So every folder in
     docs/ gets an index.html that lists ALL of its files and sub folders."""
     for folder, dirs, files in os.walk(DOCS):
         rel = os.path.relpath(folder, DOCS)
-        if rel == ".":
+        if rel == "." and BETA:
+            intro = ('<h1>Filename Search (Dateisuche) for Kodi – beta channel</h1>\n'
+                     '<p>Beta repository: <a href="%s">%s</a><br>\n'
+                     'Source code and instructions: <a href="%s">%s</a></p>\n' % (beta_zip, beta_zip, cfg["site"], cfg["site"]))
+            title = "Filename Search for Kodi – beta"
+        elif rel == ".":
             intro = ('<h1>Filename Search (Dateisuche) for Kodi</h1>\n'
                      '<p>Install this repository in Kodi: <a href="%s">%s</a><br>\n'
-                     'Source code and instructions: <a href="%s">%s</a></p>\n' % (repo_zip, repo_zip, cfg["site"], cfg["site"]))
+                     'Optional, for test versions: <a href="%s">%s</a><br>\n'
+                     'Source code and instructions: <a href="%s">%s</a></p>\n'
+                     % (repo_zip, repo_zip, beta_zip, beta_zip, cfg["site"], cfg["site"]))
             title = "Filename Search for Kodi"
         else:
             intro = '<h1>%s</h1>\n<p><a href="../">../</a></p>\n' % rel
@@ -153,7 +174,7 @@ def main():
         shutil.rmtree(DOCS)
     os.makedirs(DOCS)
     bodies = []
-    for addon in ADDONS:
+    for addon in ([PLUGIN, BETA_REPO] if BETA else ADDONS):
         ver = addon_version(addon)
         out = os.path.join(DOCS, addon)
         os.makedirs(os.path.join(out, "resources"))
@@ -162,9 +183,11 @@ def main():
         bodies.append(addon_xml_body(addon))
         print("packed %s %s" % (addon, ver))
 
-    repo_ver = addon_version("repository.filenamesearch")
-    repo_zip = "repository.filenamesearch-%s.zip" % repo_ver
-    shutil.copy(os.path.join(DOCS, "repository.filenamesearch", repo_zip), os.path.join(DOCS, repo_zip))
+    # Repository zips also in the root folder, for "Install from zip file"
+    repo_zip = "%s-%s.zip" % (REPO, addon_version(REPO))
+    beta_zip = "%s-%s.zip" % (BETA_REPO, addon_version(BETA_REPO))
+    for repo, name in ([(BETA_REPO, beta_zip)] if BETA else [(REPO, repo_zip), (BETA_REPO, beta_zip)]):
+        shutil.copy(os.path.join(DOCS, repo, name), os.path.join(DOCS, name))
 
     addons_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n%s\n</addons>\n' % "\n".join(bodies)
     with open(os.path.join(DOCS, "addons.xml"), "w", encoding="utf-8", newline="\n") as fh:
@@ -172,10 +195,10 @@ def main():
     with open(os.path.join(DOCS, "addons.xml.md5"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(hashlib.md5(addons_xml.encode("utf-8")).hexdigest())
 
-    write_indexes(cfg, repo_zip)
+    write_indexes(cfg, repo_zip, beta_zip)
     # GitHub Pages must not run Jekyll (it would hide some files)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
-    print("docs/ ready: %s" % cfg["base_url"])
+    print("docs/ ready (%s channel): %s" % ("beta" if BETA else "stable", cfg["beta_url"] if BETA else cfg["base_url"]))
 
 
 if __name__ == "__main__":

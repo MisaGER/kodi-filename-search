@@ -30,6 +30,14 @@ Requires **Kodi 20 (Nexus) or newer**. Tested with Kodi 21 (Omega) on Android TV
 
 Updates are then installed automatically by Kodi.
 
+### Beta versions (optional)
+Test versions are offered in a separate **Filename Search Beta Repository**. Nothing changes unless you switch deliberately:
+1. *Add-ons → Install from repository → Filename Search Repository → Add-on repository → Filename Search Beta Repository* → Install.
+2. Open the information of *Filename Search* → **Versions** → choose the version from *Filename Search Beta Repository*.
+
+From then on Kodi takes updates from the beta repository. Back to the stable version: **Versions** → choose the version
+from *Filename Search Repository*. After choosing a version by hand, check that *Auto-update* is still switched on.
+
 ---
 
 ## Deutsch
@@ -60,6 +68,14 @@ Benötigt **Kodi 20 (Nexus) oder neuer**. Getestet mit Kodi 21 (Omega) unter And
 
 Updates installiert Kodi danach automatisch.
 
+### Beta-Versionen (optional)
+Testversionen gibt es in einem eigenen **Filename Search Beta Repository**. Es ändert sich nichts, solange man nicht bewusst wechselt:
+1. *Add-ons → Aus Repository installieren → Filename Search Repository → Add-on-Repository → Filename Search Beta Repository* → Installieren.
+2. Informationen zu *Filename Search* öffnen → **Versionen** → die Version aus *Filename Search Beta Repository* wählen.
+
+Danach holt Kodi Updates aus dem Beta-Repository. Zurück zur stabilen Version: **Versionen** → die Version aus
+*Filename Search Repository* wählen. Nach einer Versionswahl von Hand prüfen, ob *Automatische Updates* noch eingeschaltet ist.
+
 ---
 
 ## For maintainers / Für die Pflege
@@ -70,5 +86,17 @@ python3 tools/build.py         # applies config.json, regenerates strings.po, bu
 - Texts: `tools/strings.py` (English + German in one table).
 - New version: raise `version` in `plugin.video.dateisuche/addon.xml`, add a line to `<news>`, run `build.py`, commit, push.
 - GitHub Pages: *Settings → Pages → Deploy from branch → `main` / `docs`*.
+
+Two channels / Zwei Kanäle:
+| Channel | Branch | Build | Kodi reads |
+|---|---|---|---|
+| stable | `main` | `python3 tools/build.py` | `https://MisaGER.github.io/kodi-filename-search/` (GitHub Pages) |
+| beta | `beta` | `python3 tools/build.py --beta` | `https://raw.githubusercontent.com/MisaGER/kodi-filename-search/beta/docs/` |
+
+- Beta: develop on `beta`, raise the version, `build.py --beta`, commit, push `beta`. Only users who chose the beta get it.
+- Release: merge `beta` into `main`, set the release version, `build.py`, commit, push `main`.
+  Then merge `main` back into `beta`, `build.py --beta`, push `beta`, so beta users also receive the release
+  (Kodi takes updates only from the repository an add-on was installed from).
+- After merging, `docs/` may conflict: just rebuild with the command of the branch.
 
 License: MIT

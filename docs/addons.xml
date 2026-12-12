@@ -29,19 +29,21 @@ v1.0.0: first version</news>
         </assets>
     </extension>
 </addon>
-<addon id="repository.filenamesearch" name="Filename Search Repository" version="1.0.0" provider-name="MisaGER">
-    <extension point="xbmc.addon.repository" name="Filename Search Repository">
+<addon id="repository.filenamesearch.beta" name="Filename Search Beta Repository" version="1.0.0" provider-name="MisaGER">
+    <extension point="xbmc.addon.repository" name="Filename Search Beta Repository">
         <dir>
-            <info compressed="false">https://MisaGER.github.io/kodi-filename-search/addons.xml</info>
-            <checksum>https://MisaGER.github.io/kodi-filename-search/addons.xml.md5</checksum>
-            <datadir zip="true">https://MisaGER.github.io/kodi-filename-search/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/MisaGER/kodi-filename-search/beta/docs/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/MisaGER/kodi-filename-search/beta/docs/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/MisaGER/kodi-filename-search/beta/docs/</datadir>
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
-        <summary lang="en_GB">Repository for the Filename Search add-on</summary>
-        <summary lang="de_DE">Repository für das Add-on Dateisuche (Filename Search)</summary>
-        <description lang="en_GB">Install this repository to get the Filename Search add-on and its updates.</description>
-        <description lang="de_DE">Installiert das Repository, über das das Add-on Dateisuche und seine Updates bezogen werden.</description>
+        <summary lang="en_GB">Beta versions of the Filename Search add-on</summary>
+        <summary lang="de_DE">Beta-Versionen des Add-ons Dateisuche (Filename Search)</summary>
+        <description lang="en_GB">Offers test versions of Filename Search before they are released to everyone. Installing this repository changes nothing by itself: to switch, open the Filename Search add-on information, choose "Versions" and select the version from this repository. To go back, choose the version from "Filename Search Repository" the same way.</description>
+        <description lang="de_DE">Bietet Testversionen der Dateisuche an, bevor sie für alle freigegeben werden. Die Installation dieses Repositorys allein ändert nichts: Zum Wechseln in den Add-on-Informationen der Dateisuche „Versionen“ wählen und die Version aus diesem Repository auswählen. Zurück geht es genauso mit der Version aus „Filename Search Repository“.</description>
+        <disclaimer lang="en_GB">Beta versions may contain errors.</disclaimer>
+        <disclaimer lang="de_DE">Beta-Versionen können Fehler enthalten.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
         <website>https://github.com/MisaGER/kodi-filename-search</website>
