@@ -19,7 +19,7 @@
         <license>MIT</license>
         <website>https://github.com/MisaGER/kodi-filename-search</website>
         <source>https://github.com/MisaGER/kodi-filename-search</source>
-        <news>v1.3.1: remembers the sources chosen for the last search, points out new sources not indexed yet and marks sources removed from Kodi; new menu entry "Usage info"
+        <news>v1.3.1: remembers the sources chosen for the last search, points out new sources not indexed yet and marks sources removed from Kodi; new menu entry "Usage info"; a search is only saved in the main menu if chosen
 v1.3.0: English and German translation, icon
 v1.2.0: also search the name of the folder containing the file
 v1.1.0: choose the sources for every search

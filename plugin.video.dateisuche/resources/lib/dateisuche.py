@@ -330,24 +330,27 @@ def action_search():
         return
     q = " ".join(kb.getText().split())
     f = ""
-    if len(metas) > 1:
-        sources = video_sources()
-        options = ["%s  [COLOR grey](%s%s)[/COLOR]" % (
-            m["name"], L(30011) % m.get("anzahl", 0), (", " + L(30031)) if is_orphan(m, sources) else "")
-            for m in metas]
-        # The last choice is stored as the deselected sources, so newly indexed sources start selected
-        excluded = set(load_json(SELECTION_FILE, []))
-        preselect = [i for i, m in enumerate(metas) if key(m["pfad"]) not in excluded]
-        chosen = xbmcgui.Dialog().multiselect(L(30010), options, preselect=preselect)
-        if chosen is None:            # cancelled
-            return
-        if not chosen:
-            xbmcgui.Dialog().notification(TITLE, L(30012), xbmcgui.NOTIFICATION_INFO, 3000)
-            return
-        save_json(SELECTION_FILE, sorted(key(m["pfad"]) for i, m in enumerate(metas) if i not in chosen))
-        if len(chosen) < len(metas):
-            f = ",".join(key(metas[i]["pfad"]) for i in chosen)
-    remember(q, f)
+    sources = video_sources()
+    # First entry is the option "save this search in the main menu" (off by default), then the sources
+    options = ["[I]%s[/I]" % L(30036)] + ["%s  [COLOR grey](%s%s)[/COLOR]" % (
+        m["name"], L(30011) % m.get("anzahl", 0), (", " + L(30031)) if is_orphan(m, sources) else "")
+        for m in metas]
+    # The last choice is stored as the deselected sources, so newly indexed sources start selected
+    excluded = set(load_json(SELECTION_FILE, []))
+    preselect = [i + 1 for i, m in enumerate(metas) if key(m["pfad"]) not in excluded]
+    answer = xbmcgui.Dialog().multiselect(L(30010), options, preselect=preselect)
+    if answer is None:                # cancelled
+        return
+    save = 0 in answer
+    chosen = [i - 1 for i in answer if i > 0]
+    if not chosen:
+        xbmcgui.Dialog().notification(TITLE, L(30012), xbmcgui.NOTIFICATION_INFO, 3000)
+        return
+    save_json(SELECTION_FILE, sorted(key(m["pfad"]) for i, m in enumerate(metas) if i not in chosen))
+    if len(chosen) < len(metas):
+        f = ",".join(key(metas[i]["pfad"]) for i in chosen)
+    if save:
+        remember(q, f)
     xbmc.executebuiltin("Container.Update(%s)" % url(aktion="treffer", q=q, f=f))
 
 

@@ -16,7 +16,7 @@ Find videos on your network shares by **keywords in the file name** – no scrap
 - For every new search you can **select the sources** to search; the last choice is remembered.
 - Video sources added in Kodi later are pointed out in the main menu and preselected in "Update index".
 - **Usage info** in the main menu explains how the add-on works.
-- Recent searches are remembered; context menu **Open folder** jumps to the file's folder.
+- A search can be saved in the main menu (option at the top of the source selection, off by default); context menu **Open folder** jumps to the file's folder.
 - The index is stored locally on the device (roughly 70 bytes per video). Nothing is sent anywhere.
 
 Requires **Kodi 20 (Nexus) or newer**. Tested with Kodi 21 (Omega) on Android TV.
@@ -46,7 +46,7 @@ Videos auf Netzwerkfreigaben **nach Stichwörtern im Dateinamen** finden – ohn
 - Bei jeder neuen Suche lassen sich die **Freigaben an- und abwählen**, die letzte Auswahl wird gemerkt.
 - Später in Kodi hinzugefügte Video-Quellen werden im Hauptmenü gemeldet und bei „Index aktualisieren“ vorausgewählt.
 - **Bedienungshinweise** im Hauptmenü erklären die Arbeitsweise des Add-ons.
-- Letzte Suchen werden gemerkt; Kontextmenü **Ordner öffnen** springt zum Ordner der Datei.
+- Eine Suche lässt sich im Hauptmenü speichern (Option oben in der Freigabe-Auswahl, standardmäßig aus); Kontextmenü **Ordner öffnen** springt zum Ordner der Datei.
 - Der Index liegt nur lokal auf dem Gerät (ca. 70 Byte pro Video). Es werden keine Daten übertragen.
 
 Benötigt **Kodi 20 (Nexus) oder neuer**. Getestet mit Kodi 21 (Omega) unter Android TV.
