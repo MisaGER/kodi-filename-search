@@ -308,6 +308,7 @@ def main_menu():
         label = "[I]%s[/I]" % L(30005)
     entry(label, url(aktion="status"))
     entry(L(30006), url(aktion="index"), L(30007), action=True)
+    entry(L(30033), url(aktion="info"), L(30034), action=True)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
@@ -442,6 +443,9 @@ def main():
         action_results(ARGS.get("q", ""), ARGS.get("f", ""))
     elif action == "index":
         action_index()
+    elif action == "info":
+        no_listing()
+        xbmcgui.Dialog().textviewer("%s – %s" % (TITLE, L(30033)), L(30035))
     elif action == "status":
         action_status()
     elif action == "vergessen":
